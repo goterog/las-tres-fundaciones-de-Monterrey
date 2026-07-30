@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { renderAllSources } from "../lib/content";
+const content = renderAllSources();
+---
+
+<BaseLayout title="Fuentes y notas" description="Aparato crítico completo de la investigación documental." current="fuentes">
+  <article class="chapter sources-page" data-pagefind-body>
+    <header class="chapter-header">
+      <p class="eyebrow">IX · Aparato crítico</p>
+      <h1 data-pagefind-meta="title">Fuentes y notas</h1>
+      <p class="dek">Referencias primarias, estudios históricos y precisiones documentales que sostienen el relato.</p>
+    </header>
+    <div class="source-notice"><strong>Cómo consultar esta sección</strong><p>Las notas conservan su numeración original. También aparecen, de forma desplegable, al final de cada capítulo donde son citadas.</p></div>
+    <div class="prose" set:html={content} />
+  </article>
+</BaseLayout>

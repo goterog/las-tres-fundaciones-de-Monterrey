@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { chapters, getChapter, renderChapter } from "../lib/content";
+
+export function getStaticPaths() {
+  return chapters.map((chapter) => ({ params: { slug: chapter.slug } }));
+}
+
+const chapter = getChapter(Astro.params.slug!);
+if (!chapter) return Astro.redirect("/inicio/");
+const index = chapters.findIndex((item) => item.slug === chapter.slug);
+const previous = index > 0 ? chapters[index - 1] : null;
+const next = index < chapters.length - 1 ? chapters[index + 1] : null;
+const content = renderChapter(chapter);
+const isHome = chapter.slug === "inicio";
+---
+
+<BaseLayout title={chapter.title} description={chapter.description} current={chapter.slug}>
+  <article class:list={["chapter", { "chapter-home": isHome }]} data-pagefind-body>
+    <header class="chapter-header">
+      <p class="eyebrow">{chapter.eyebrow}</p>
+      <h1 data-pagefind-meta="title">{chapter.title}</h1>
+      <p class="dek">{chapter.description}</p>
+    </header>
+    {chapter.image && (
+      <figure class="hero-image">
+        <img src={chapter.image.src} alt={chapter.image.alt} width="1200" height="760" loading={isHome ? "eager" : "lazy"} />
+        <figcaption>
+          <span>{chapter.image.caption}</span>
+          <a href={chapter.image.href} target="_blank" rel="noreferrer">{chapter.image.credit}</a>
+        </figcaption>
+      </figure>
+    )}
+    {isHome && (
+      <section class="consultation-guide" aria-labelledby="guia-title">
+        <div>
+          <p class="section-kicker">Recorrido documental</p>
+          <h2 id="guia-title">Guía de consulta</h2>
+        </div>
+        <div class="guide-grid">
+          {chapters.slice(1).map((item, itemIndex) => (
+            <a href={`/${item.slug}/`}>
+              <span>{String(itemIndex + 1).padStart(2, "0")}</span>
+              <strong>{item.shortTitle}</strong>
+              <small>{item.description}</small>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    <div class="prose" set:html={content} />
+    <nav class="chapter-pagination" aria-label="Navegación entre capítulos">
+      {previous ? <a class="previous" href={`/${previous.slug}/`}><span>Anterior</span>{previous.shortTitle}</a> : <span />}
+      {next ? <a class="next" href={`/${next.slug}/`}><span>Siguiente</span>{next.shortTitle}</a> : <a class="next" href="/fuentes/"><span>Siguiente</span>Fuentes y notas</a>}
+    </nav>
+  </article>
+</BaseLayout>

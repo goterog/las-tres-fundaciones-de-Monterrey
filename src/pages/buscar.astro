@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Buscar" description="Buscar nombres, lugares, fechas y conceptos en la investigación documental." current="buscar">
+  <article class="chapter search-page">
+    <header class="chapter-header">
+      <p class="eyebrow">Consulta transversal</p>
+      <h1>Buscar en el relato</h1>
+      <p class="dek">Encuentra nombres, fechas, lugares o conceptos en todos los capítulos y en el aparato crítico.</p>
+    </header>
+    <form class="search-form" role="search">
+      <label for="search-input">Término de búsqueda</label>
+      <div>
+        <input id="search-input" name="q" type="search" autocomplete="off" placeholder="Ej. Alberto del Canto, 1596, congrega…" />
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+    <p class="search-status" aria-live="polite">Escribe un término para comenzar.</p>
+    <div class="search-results"></div>
+  </article>
+  <script>
+    const form = document.querySelector<HTMLFormElement>(".search-form");
+    const input = document.querySelector<HTMLInputElement>("#search-input");
+    const status = document.querySelector<HTMLElement>(".search-status");
+    const results = document.querySelector<HTMLElement>(".search-results");
+    const params = new URLSearchParams(location.search);
+    if (input) input.value = params.get("q") || "";
+
+    const runSearch = async (query: string) => {
+      if (!query.trim() || !status || !results) return;
+      status.textContent = "Buscando…";
+      try {
+        const pagefindPath = "/pagefind/pagefind.js";
+        const pagefind = await import(/* @vite-ignore */ pagefindPath);
+        const search = await pagefind.search(query);
+        const items = await Promise.all(search.results.slice(0, 30).map((item: any) => item.data()));
+        status.textContent = items.length ? `${items.length} resultados para “${query}”.` : `No hay resultados para “${query}”.`;
+        results.innerHTML = items.map((item: any) => `
+          <article>
+            <a href="${item.url}"><h2>${item.meta.title || "Resultado"}</h2></a>
+            <p>${item.excerpt}</p>
+          </article>`).join("");
+      } catch {
+        status.textContent = "El buscador estará disponible al ejecutar la compilación de producción.";
+      }
+    };
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = input?.value || "";
+      history.replaceState(null, "", query ? `?q=${encodeURIComponent(query)}` : location.pathname);
+      runSearch(query);
+    });
+    if (input?.value) runSearch(input.value);
+  </script>
+</BaseLayout>
