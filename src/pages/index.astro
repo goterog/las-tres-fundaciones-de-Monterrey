@@ -1,3 +1,47 @@
 ---
-return Astro.redirect("/inicio/");
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { chapters, renderChapter } from "../lib/content";
+
+const chapter = chapters[0];
+const next = chapters[1];
+const content = renderChapter(chapter);
 ---
+
+<BaseLayout title={chapter.title} description={chapter.description} current={chapter.slug}>
+  <article class="chapter chapter-home" data-pagefind-body>
+    <header class="chapter-header">
+      <p class="eyebrow">{chapter.eyebrow}</p>
+      <h1 data-pagefind-meta="title">{chapter.title}</h1>
+      <p class="dek">{chapter.description}</p>
+    </header>
+    {chapter.image && (
+      <figure class="hero-image">
+        <img src={chapter.image.src} alt={chapter.image.alt} width="1200" height="760" loading="eager" />
+        <figcaption>
+          <span>{chapter.image.caption}</span>
+          <a href={chapter.image.href} target="_blank" rel="noreferrer">{chapter.image.credit}</a>
+        </figcaption>
+      </figure>
+    )}
+    <section class="consultation-guide" aria-labelledby="guia-title">
+      <div>
+        <p class="section-kicker">Recorrido documental</p>
+        <h2 id="guia-title">Guía de consulta</h2>
+      </div>
+      <div class="guide-grid">
+        {chapters.slice(1).map((item, itemIndex) => (
+          <a href={`/${item.slug}/`}>
+            <span>{String(itemIndex + 1).padStart(2, "0")}</span>
+            <strong>{item.shortTitle}</strong>
+            <small>{item.description}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+    <div class="prose" set:html={content} />
+    <nav class="chapter-pagination" aria-label="Navegación entre capítulos">
+      <span />
+      <a class="next" href={`/${next.slug}/`}><span>Siguiente</span>{next.shortTitle}</a>
+    </nav>
+  </article>
+</BaseLayout>
